@@ -740,3 +740,32 @@ footer a {
 @keyframes taco-descent { to { transform:translateY(calc(100vh + 96px)); } }
 @keyframes taco-sway { from { transform:translateX(-19px) rotate(-32deg); } to { transform:translateX(19px) rotate(36deg); } }
 @media (prefers-reduced-motion:reduce) { .taco-shower { display:none; } }
+
+/* Current specials sit right under the hero so phone visitors see the deal first. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.regular-price { color: #9a9a9a; font-size: .8em; font-weight: 400; }
+.specials-section { padding: clamp(28px, 4vw, 48px); border: 2px solid var(--red); }
+.specials-section .section-heading { margin-bottom: 20px; }
+.specials-list { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.special-card { display: grid; grid-template-columns: 240px minmax(0, 1fr); overflow: hidden; border: 1px solid #414141; border-radius: var(--radius-md); background: #191919; }
+.special-image-wrap { position: relative; min-height: 200px; background: #111; }
+.special-image-wrap picture,
+.special-image { display: block; width: 100%; height: 100%; }
+.special-image { position: absolute; inset: 0; object-fit: cover; }
+.special-body { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 20px 22px; }
+.special-body h3 { margin: 0; font-family: "Anton", sans-serif; font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 400; text-transform: uppercase; }
+.special-body p { margin: 0; color: #c5c5c5; font-size: .95rem; line-height: 1.5; }
+.special-body .special-price { color: var(--green-bright); font-family: "Oswald", sans-serif; font-size: 2.3rem; font-weight: 700; line-height: 1; }
+
+@media (max-width: 720px) {
+  .specials-section { padding: 24px 14px; }
+  .specials-section .section-heading { margin-bottom: 14px; }
+  .specials-section .section-heading h2 { font-size: 2.4rem; }
+  .special-card { grid-template-columns: 116px minmax(0, 1fr); border-radius: 14px; }
+  .special-image-wrap { min-height: 150px; }
+  .special-image-wrap .popular-badge { top: 6px; left: 6px; padding: 3px 7px; font-size: .62rem; }
+  .special-body { gap: 7px; padding: 13px; }
+  .special-body h3 { font-size: 1.3rem; }
+  .special-body p { font-size: .84rem; line-height: 1.4; }
+  .special-body .special-price { font-size: 1.8rem; }
+}

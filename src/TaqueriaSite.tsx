@@ -304,6 +304,36 @@ const menuItems: MenuItem[] = [
   },
 ];
 
+// Current specials, shown right under the hero and as a sale price on the menu.
+// Point each at a menu item by id with its special price; an empty list hides
+// the section.
+const specials: { itemId: string; price: string }[] = [
+  { itemId: "11", price: "$10" },
+];
+
+const specialPrice = (itemId: string) => specials.find((special) => special.itemId === itemId)?.price;
+
+// An id that no longer matches a menu item is skipped rather than crashing the page.
+const specialItems = specials.flatMap((special) => {
+  const item = menuItems.find((menuItem) => menuItem.id === special.itemId);
+  return item ? [item] : [];
+});
+
+function Price({ item, language }: { item: MenuItem; language: Language }) {
+  const sale = specialPrice(item.id);
+  if (!sale) return <>{item.price}</>;
+  return (
+    <>
+      <s className="regular-price">
+        <span className="visually-hidden">{language === "en" ? "Regular price " : "Precio regular "}</span>
+        {item.price}
+      </s>{" "}
+      <span className="visually-hidden">{language === "en" ? "Special price " : "Precio especial "}</span>
+      {sale}
+    </>
+  );
+}
+
 const categoryLabels: Record<MenuCategory, Translated> = {
   single: { en: "Single Plates", es: "Platos Individuales" },
   combos: { en: "Combo Plates", es: "Platos Combo" },
@@ -476,7 +506,7 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
             aria-label={language === "en" ? "Close photo" : "Cerrar foto"}
             onClick={() => photoDialog.current?.close()}>×</button>
           <ResponsiveImage image={item.image} alt={item.name[language]} className="photo-enlarged" sizes="(max-width: 720px) 92vw, 680px" priority />
-          <div className="photo-caption"><h2>{item.name[language]}</h2><strong>{item.price}</strong></div>
+          <div className="photo-caption"><h2>{item.name[language]}</h2><strong><Price item={item} language={language} /></strong></div>
           <p className="photo-description">{item.description[language]}</p>
         </div>}
       </dialog>
@@ -491,7 +521,7 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
         }}
       >
         <span className="menu-card-name">{item.name[language]}</span>
-        <span className="menu-card-price">{item.price}</span>
+        <span className="menu-card-price"><Price item={item} language={language} /></span>
         <span className="chevron" aria-hidden="true">⌄</span>
       </button>
       <div className="menu-card-details" id={detailsId} hidden={!expanded}>
@@ -612,6 +642,9 @@ export function TaqueriaSite() {
       menu: "Menu",
       meats: "Meats",
       visit: "Visit",
+      specials: "Specials",
+      specialsKicker: "Limited time",
+      specialBadge: "Special",
       eyebrow: "Tulsa food truck · Pickup only",
       headline: "Taqueria California",
       subhead: "Fresh Mexican food made daily in Tulsa, Oklahoma.",
@@ -640,6 +673,9 @@ export function TaqueriaSite() {
       menu: "Menú",
       meats: "Carnes",
       visit: "Visítanos",
+      specials: "Especiales",
+      specialsKicker: "Por tiempo limitado",
+      specialBadge: "Especial",
       eyebrow: "Food truck en Tulsa · Solo para recoger",
       headline: "Taqueria California",
       subhead: "Comida mexicana fresca, preparada todos los días en Tulsa, Oklahoma.",
@@ -674,6 +710,7 @@ export function TaqueriaSite() {
           <img src="/media/logo-header-256.png" width="40" height="40" alt="" />
         </a>
         <div className="nav-links">
+          {specialItems.length > 0 && <a href="#specials">{text.specials}</a>}
           <a href="#menu">{text.menu}</a>
           <a href="#meats">{text.meats}</a>
           <a href="#visit">{text.visit}</a>
@@ -720,6 +757,30 @@ export function TaqueriaSite() {
           </div>
         </section>
 
+        {specialItems.length > 0 && (
+          <section className="dark-section specials-section" id="specials" aria-labelledby="specials-title">
+            <div className="section-heading">
+              <p className="section-kicker">{text.specialsKicker}</p>
+              <h2 id="specials-title">{text.specials}</h2>
+            </div>
+            <ul className="specials-list">
+              {specialItems.map((item) => (
+                <li className="special-card" key={item.id}>
+                  <div className="special-image-wrap">
+                    <span className="popular-badge">{text.specialBadge}</span>
+                    <ResponsiveImage image={item.image} alt={item.name[language]} className="special-image" sizes="(max-width: 720px) 120px, 260px" />
+                  </div>
+                  <div className="special-body">
+                    <h3>{item.name[language]}</h3>
+                    <p>{item.description[language]}</p>
+                    <p className="special-price"><Price item={item} language={language} /></p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         <section className="dark-section meats-section" id="meats" aria-labelledby="meats-title">
           <h2 id="meats-title">{language === "en" ? "Meats" : "Carnes"}</h2>
           <ul className="meat-options">
@@ -758,7 +819,7 @@ export function TaqueriaSite() {
                 <div className="popular-body">
                   <div className="popular-title-row">
                     <h4>{item.name[language]}</h4>
-                    <strong>{item.price}</strong>
+                    <strong><Price item={item} language={language} /></strong>
                   </div>
                   <p>{item.description[language]}</p>
                 </div>
