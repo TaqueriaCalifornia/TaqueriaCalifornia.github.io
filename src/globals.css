@@ -500,6 +500,13 @@ footer a {
     gap: 14px;
     justify-content: center;
     margin-top: 8px;
+    transition: transform .25s ease, opacity .25s ease;
+  }
+  /* Slides out of the way while scrolling down; keyboard focus brings it back. */
+  .top-nav.is-hidden:not(:focus-within) {
+    transform: translateY(calc(-100% - 16px));
+    opacity: 0;
+    pointer-events: none;
   }
   .brand-link { min-width: 40px; min-height: 40px; }
   .brand-link img { width: 36px; height: 36px; }

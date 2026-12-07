@@ -554,8 +554,37 @@ function ThanksgivingPopup({ language, active }: { language: Language; active: b
   );
 }
 
+// The floating top nav covers dishes while browsing the menu on a phone, so tuck it
+// away while the visitor scrolls down and bring it back as soon as they scroll up.
+function useHideOnScrollDown(threshold = 10) {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (y <= 80) setHidden(false);
+      else if (y > lastY + threshold) setHidden(true);
+      else if (y < lastY - threshold) setHidden(false);
+      else return; // keep lastY so slow scrolling still adds up past the threshold
+      lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [threshold]);
+  return hidden;
+}
+
 export function TaqueriaSite() {
   const [language, setLanguage] = useState<Language>("en");
+  const navHidden = useHideOnScrollDown();
   const [openCategories, setOpenCategories] = useState<Record<MenuCategory, boolean>>({
     single: true,
     combos: true,
@@ -640,7 +669,7 @@ export function TaqueriaSite() {
   return (
     <div id="top" className={thanksgivingToday ? "site-shell harvest" : "site-shell"}>
       <a className="skip-link" href="#main-content">{language === "en" ? "Skip to content" : "Saltar al contenido"}</a>
-      <nav className="top-nav" aria-label={language === "en" ? "Primary navigation" : "Navegación principal"}>
+      <nav className={navHidden ? "top-nav is-hidden" : "top-nav"} aria-label={language === "en" ? "Primary navigation" : "Navegación principal"}>
         <a className="brand-link" href="#top" aria-label="Taqueria California home">
           <img src="/media/logo-header-256.png" width="40" height="40" alt="" />
         </a>
