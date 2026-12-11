@@ -749,10 +749,19 @@ footer a {
 .christmas-note { color: #5b5446; }
 .christmas-ok { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; padding: 16px; margin-top: 22px; border: 0; border-radius: 12px; background: #123d2e; color: #fbf6ec; font-weight: 900; cursor: pointer; }
 .christmas-ok:hover { background: #0b2a20; }
-.christmas-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: #a8192a; color: #fff8ec; font-size: 14px; text-align: center; line-height: 1.5; }
-.christmas-banner strong { margin-right: 6px; }
+/* A ribbon: cranberry band with gold trim, the greeting set like a label above the hours.
+   On phones the two stack; on wider screens they share one line. */
+.christmas-banner { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 18px; background: #a8192a; color: #fff8ec; text-align: center; line-height: 1.45; border-block: 2px solid #e2bd6b; box-shadow: inset 0 3px 0 #8e1423, inset 0 -3px 0 #8e1423; }
+.christmas-banner p { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0; }
+.christmas-banner strong { color: #f3d48a; font-family: "Oswald", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.christmas-banner p span { font-size: 14px; text-wrap: balance; }
+.christmas-banner-icon { flex-shrink: 0; font-size: 22px; line-height: 1; }
+@media (min-width: 760px) {
+  .christmas-banner p { flex-direction: row; align-items: baseline; gap: 14px; }
+  .christmas-banner p span { font-size: 15px; }
+}
 .christmas-hours-row, .christmas-hours-row th, .christmas-hours-row td { color: #a8192a; font-weight: 900; }
-@media (max-width: 480px) { .christmas-card { padding: 34px 22px 24px; } .christmas-banner { font-size: 13px; } }
+@media (max-width: 480px) { .christmas-card { padding: 34px 22px 24px; } .christmas-banner { gap: 10px; padding-inline: 12px; } .christmas-banner-icon { font-size: 18px; } }
 
 /* The Tulsa date check on the site shell limits these colors to the Christmas season.
    Palette runs 60/30/10: warm ivory carries the page, evergreen the panels, cranberry and

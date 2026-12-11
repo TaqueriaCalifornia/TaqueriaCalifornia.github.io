@@ -737,13 +737,14 @@ export function TaqueriaSite() {
     : christmasEveToday
       ? { en: "Christmas Eve", es: "Nochebuena" }
       : { en: "Merry Christmas!", es: "\u00a1Feliz Navidad!" };
+  // Non-breaking spaces keep each time range on one line when the banner wraps.
   const christmasNotice = christmasDayToday
-    ? { en: "Closed today \u2014 back tomorrow at 10:30 AM.", es: "Cerrado hoy \u2014 volvemos ma\u00f1ana a las 10:30 AM." }
+    ? { en: "Closed today \u2014 back tomorrow at 10:30\u00a0AM.", es: "Cerrado hoy \u2014 volvemos ma\u00f1ana a las 10:30\u00a0AM." }
     : christmasEveToday
-      ? { en: "Today: 10:30 AM \u2013 5:00 PM \u00b7 Closed tomorrow for Christmas.", es: "Hoy: 10:30 AM \u2013 5:00 PM \u00b7 Cerrado ma\u00f1ana por Navidad." }
+      ? { en: "Today: 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Closed tomorrow for Christmas.", es: "Hoy: 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Cerrado ma\u00f1ana por Navidad." }
       : !christmasUpcoming
         ? { en: "Back to regular hours \u2014 see below.", es: "Volvemos al horario normal \u2014 ver abajo." }
-        : { en: "Christmas Eve 10:30 AM \u2013 5:00 PM \u00b7 Closed Christmas Day.", es: "Nochebuena 10:30 AM \u2013 5:00 PM \u00b7 Cerrado el d\u00eda de Navidad." };
+        : { en: "Christmas Eve 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Closed Christmas Day.", es: "Nochebuena 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Cerrado el d\u00eda de Navidad." };
   const popularItems = useMemo(
     () => ["11", "13", "16"].map((id) => menuItems.find((item) => item.id === id)!),
     [],
@@ -855,8 +856,9 @@ export function TaqueriaSite() {
       <ChristmasPopup language={language} active={christmasEveToday || christmasDayToday} />
       <SnowOnLoad active={christmasSeason && !christmasEveToday && !christmasDayToday} />
       {christmasSeason && <aside className="christmas-banner" aria-label={language === "en" ? "Christmas hours" : "Horario de Navidad"}>
-        <span aria-hidden="true">🎄</span>
-        <span><strong>{christmasGreeting[language]}</strong> {christmasNotice[language]}</span>
+        <span className="christmas-banner-icon" aria-hidden="true">🎄</span>
+        <p><strong>{christmasGreeting[language]}</strong> <span>{christmasNotice[language]}</span></p>
+        <span className="christmas-banner-icon" aria-hidden="true">🎄</span>
       </aside>}
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
