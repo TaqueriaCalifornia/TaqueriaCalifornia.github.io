@@ -734,12 +734,54 @@ footer a {
 .harvest .visit-section .section-kicker {color:#853b20}
 .harvest .thanksgiving-banner {background:#f5d29d;border-block:1px solid #b67b43}
 
-.taco-shower { position:fixed; inset:0; z-index:1500; pointer-events:none; overflow:hidden; }
-.taco-shower > span { position:absolute; top:-48px; animation:taco-descent 4s linear both; }
-.taco-shower i { display:block; font-style:normal; animation:taco-sway 1.9s ease-in-out infinite alternate; }
+/* --- Christmas ----------------------------------------------------------- */
+.christmas-popup { border: 0; padding: 0; width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border-radius: 26px; background: #f7fbf6; color: #14362a; box-shadow: 0 24px 100px #0006; }
+.christmas-popup::backdrop { background: #0c1f17d1; backdrop-filter: blur(6px); }
+.christmas-card { position: relative; padding: 38px 32px 32px; text-align: center; overflow: hidden; background: radial-gradient(ellipse at top, #cfe8d488, transparent 65%); }
+.christmas-close { position: absolute; right: 12px; top: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #14362a0f; color: #14362a; font-size: 27px; cursor: pointer; }
+.christmas-trees { font-size: 38px; letter-spacing: 8px; margin: 2px 0 18px; }
+.christmas-kicker { text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 900; color: #a3202a; }
+.christmas-card h2 { font-family: "Oswald", sans-serif; font-size: clamp(32px, 7vw, 44px); line-height: 1.15; margin: 16px 0; text-transform: uppercase; }
+.christmas-card > p:not(.christmas-kicker) { font-size: 15px; line-height: 1.6; }
+.christmas-hours { margin: 24px 0 12px; padding: 20px 10px; border-block: 1px solid #2f7a523b; }
+.christmas-hours span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; font-weight: 900; }
+.christmas-hours strong { display: block; margin-top: 6px; font-size: clamp(22px, 5.8vw, 30px); }
+.christmas-note { color: #4a6b5b; }
+.christmas-ok { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; padding: 16px; margin-top: 22px; border: 0; border-radius: 12px; background: #14402a; color: #f4faf3; font-weight: 900; cursor: pointer; }
+.christmas-ok:hover { background: #0d2c1d; }
+.christmas-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: #14402a; color: #f4faf3; font-size: 14px; text-align: center; line-height: 1.5; }
+.christmas-banner strong { margin-right: 6px; }
+.christmas-hours-row { color: #a3202a; font-weight: 900; }
+@media (max-width: 480px) { .christmas-card { padding: 34px 22px 24px; } .christmas-banner { font-size: 13px; } }
+
+/* The Tulsa date check on the site shell limits these colors to the Christmas season. */
+.merry {
+  display: flow-root;
+  --red: #b4232c;
+  --gold: #efc765;
+  background-color: #f3f7f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='142' viewBox='0 0 170 142'%3E%3Cg fill='none' stroke='%232f7a52' stroke-opacity='.17' stroke-width='1.4' transform='translate(28 26)'%3E%3Cpath d='M0 -12V12M-10.4 -6L10.4 6M-10.4 6L10.4 -6M0 -8l3.2 3.2M0 -8l-3.2 3.2M0 8l3.2 -3.2M0 8l-3.2 -3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b4232c' stroke-opacity='.13' stroke-width='1.4' transform='translate(114 98)'%3E%3Cpath d='M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#f6f9f4,#dbe9dd 58%,#f4f8f3);
+}
+.merry .top-nav,.merry .mobile-actions,.merry footer {background-color:#14402a;color:#f3f8f2}
+.merry .hero h1 {color:#14362a}
+.merry .hero .eyebrow {color:#a3202a}
+.merry .hero-image-wrap {outline:3px solid #cde0cf;box-shadow:0 14px 35px #14402a35}
+.merry .dark-section {background:linear-gradient(140deg,#123a27,#0b2318 70%);border-color:#2f7a52}
+.merry .menu-card,.merry .popular-card,.merry .drink-card {background:#102a1d;border-color:#2f6b47}
+.merry .menu-card-price,.merry .popular-body strong,.merry .section-kicker {color:#8fe0a0}
+.merry .meat-options li::before {background:#efc765}
+.merry .visit-section {background:#fbfdfa;border:1px solid #bdd7c0}
+.merry .visit-section .section-kicker {color:#a3202a}
+
+.taco-shower,.snow-shower { position:fixed; inset:0; z-index:1500; pointer-events:none; overflow:hidden; }
+.taco-shower > span,.snow-shower > span { position:absolute; top:-48px; animation:taco-descent 4s linear both; }
+.taco-shower i,.snow-shower i { display:block; font-style:normal; animation:taco-sway 1.9s ease-in-out infinite alternate; }
+/* Snow drifts rather than tumbles, so it keeps the fall but softens the rotation. */
+.snow-shower i { animation-name:snow-drift; }
+@keyframes snow-drift { from { transform:translateX(-13px) rotate(-11deg); } to { transform:translateX(13px) rotate(11deg); } }
 @keyframes taco-descent { to { transform:translateY(calc(100vh + 96px)); } }
 @keyframes taco-sway { from { transform:translateX(-19px) rotate(-32deg); } to { transform:translateX(19px) rotate(36deg); } }
-@media (prefers-reduced-motion:reduce) { .taco-shower { display:none; } }
+@media (prefers-reduced-motion:reduce) { .taco-shower,.snow-shower { display:none; } }
 
 /* Current specials sit right under the hero so phone visitors see the deal first. */
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -365,12 +365,28 @@ function trackConversion(eventName: string, details: Record<string, string> = {}
 
 const thanksgivingDate = "2026-11-26";
 
-function isLocalDate(date: string) {
+// Christmas decoration runs all season; only the 24th and 25th change the hours.
+const christmasFrom = "2026-12-10";
+const christmasTo = "2027-01-01";
+const christmasEve = "2026-12-24";
+const christmasDay = "2026-12-25";
+
+function localDateString() {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
   }).formatToParts(new Date());
   const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value;
-  return `${part("year")}-${part("month")}-${part("day")}` === date;
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+function isLocalDate(date: string) {
+  return localDateString() === date;
+}
+
+// ISO dates sort lexicographically, so the season spans the new year with no date math.
+function isLocalDateBetween(from: string, to: string) {
+  const today = localDateString();
+  return today >= from && today <= to;
 }
 
 function getOpenStatus() {
@@ -389,11 +405,21 @@ function getOpenStatus() {
   const weekday = value("weekday");
   const todayOverride = value("year") === "2026" && value("month") === "10" && value("day") === "20";
   const minutes = (Number(value("hour")) % 24) * 60 + Number(value("minute"));
-  const closeMinutes = isLocalDate(thanksgivingDate) ? 17 * 60 : weekday === "Fri" || weekday === "Sat" ? 23 * 60 : 22 * 60;
+  const closeMinutes = isLocalDate(thanksgivingDate) || isLocalDate(christmasEve) ? 17 * 60 : weekday === "Fri" || weekday === "Sat" ? 23 * 60 : 22 * 60;
   const lateFriday = isLocalDate("2026-11-27");
   const openingMinutes = lateFriday ? 15 * 60 : 10 * 60 + 30;
   const openingLabel = lateFriday ? "3:00 PM" : "10:30 AM";
   const closeLabel = closeMinutes === 17 * 60 ? "5:00 PM" : closeMinutes === 23 * 60 ? "11:00 PM" : "10:00 PM";
+
+  // Closed all day for Christmas. Checked before the Tuesday rule so the badge names the
+  // holiday even in a year when December 25 lands on a Tuesday.
+  if (isLocalDate(christmasDay)) {
+    return {
+      isOpen: false,
+      en: "Closed for Christmas \u00b7 opens tomorrow at 10:30 AM",
+      es: "Cerrado por Navidad \u00b7 abre ma\u00f1ana a las 10:30 AM",
+    };
+  }
 
   // Closed all day Tuesday, so Monday night points at Wednesday rather than "tomorrow".
   if (weekday === "Tue" && !todayOverride) {
@@ -417,8 +443,10 @@ function getOpenStatus() {
       es: `Cerrado · abre hoy a las ${openingLabel}`,
     };
   }
-  const nextOpen =
-    weekday === "Mon"
+  // Christmas Eve closes at 5 PM and Christmas Day is dark, so that night skips to Saturday.
+  const nextOpen = isLocalDate(christmasEve)
+    ? { en: "Saturday", es: "el sábado" }
+    : weekday === "Mon"
       ? { en: "Wednesday", es: "el miércoles" }
       : { en: "tomorrow", es: "mañana" };
   return {
@@ -584,6 +612,64 @@ function ThanksgivingPopup({ language, active }: { language: Language; active: b
   );
 }
 
+// Mirrors ThanksgivingPopup. Only mounted on the 24th and 25th: a modal on every visit
+// across a three-week season would wear thin, so the rest of the season uses the banner.
+function ChristmasPopup({ language, active }: { language: Language; active: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [dismissed, setDismissed] = useState(false);
+  useEffect(() => {
+    if (!active || dismissed) return;
+    const popup = dialog.current;
+    popup?.showModal();
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { popup?.close(); document.body.style.overflow = previous; };
+  }, [active, dismissed]);
+  const [falling, setFalling] = useState(false);
+  useEffect(() => {
+    if (!falling) return;
+    const timer = window.setTimeout(() => setFalling(false), 5200);
+    return () => window.clearTimeout(timer);
+  }, [falling]);
+  if (!active) return null;
+  if (dismissed) return falling ? (
+    <div className="snow-shower" aria-hidden="true">
+      {Array.from({ length: 18 }, (_, i) => (
+        <span key={i} style={{ left: (2 + (i * 37) % 94) + "%", fontSize: (18 + i % 4 * 3) + "px",
+          animationDelay: ((i * 7) % 13) * 65 + "ms", animationDuration: (3600 + i % 4 * 285) + "ms" }}>
+          <i style={{ animationDelay: (-i * 310) + "ms" }}>{i % 3 === 0 ? "🌮" : i % 3 === 1 ? "❄️" : "🎄"}</i>
+        </span>
+      ))}
+    </div>
+  ) : null;
+  const spanish = language === "es";
+  const eve = isLocalDate(christmasEve);
+  return (
+    <dialog ref={dialog} className="christmas-popup" aria-labelledby="christmas-title"
+      aria-describedby="christmas-message" onClose={() => { if (!dialog.current || dialog.current.open) return; setDismissed(true); setFalling(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
+      <div className="christmas-card">
+        <button className="christmas-close" type="button" autoFocus
+          aria-label={spanish ? "Cerrar aviso" : "Close announcement"} onClick={() => dialog.current?.close()}>×</button>
+        <div className="christmas-trees" aria-hidden="true">🎄 ⭐ 🎄</div>
+        <p className="christmas-kicker">{eve ? (spanish ? "Jueves \u00b7 24 de diciembre" : "Thursday \u00b7 December 24") : (spanish ? "Viernes \u00b7 25 de diciembre" : "Friday \u00b7 December 25")}</p>
+        <h2 id="christmas-title">{spanish ? "\u00a1Feliz Navidad!" : "Merry Christmas!"}</h2>
+        <p id="christmas-message">{spanish ? "Gracias por acompa\u00f1arnos todo el a\u00f1o." : "Thank you for a wonderful year."}</p>
+        <div className="christmas-hours">
+          <span>{eve ? (spanish ? "Horario especial de hoy" : "Today\u2019s holiday hours") : (spanish ? "Hoy" : "Today")}</span>
+          <strong>{eve ? "10:30 AM \u2013 5:00 PM" : (spanish ? "Cerrado" : "Closed")}</strong>
+        </div>
+        <p className="christmas-note">{eve
+          ? (spanish ? "Hoy cerramos a las 5 p.m. y ma\u00f1ana no abrimos." : "We close at 5 p.m. today, and we\u2019re closed tomorrow.")
+          : (spanish ? "Volvemos ma\u00f1ana a las 10:30 a.m." : "We\u2019re back tomorrow at 10:30 a.m.")}</p>
+        <button className="christmas-ok" type="button" onClick={() => dialog.current?.close()}>
+          OK
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 // The floating top nav covers dishes while browsing the menu on a phone, so tuck it
 // away while the visitor scrolls down and bring it back as soon as they scroll up.
 function useHideOnScrollDown(threshold = 10) {
@@ -623,6 +709,22 @@ export function TaqueriaSite() {
   const [openStatus, setOpenStatus] = useState(getOpenStatus);
   const thanksgivingToday = isLocalDate(thanksgivingDate);
   const lateFriday = isLocalDate("2026-11-27");
+  const christmasSeason = isLocalDateBetween(christmasFrom, christmasTo);
+  const christmasEveToday = isLocalDate(christmasEve);
+  const christmasDayToday = isLocalDate(christmasDay);
+  const christmasUpcoming = christmasSeason && localDateString() <= christmasDay;
+  const christmasGreeting = !christmasUpcoming
+    ? { en: "Happy Holidays!", es: "\u00a1Felices Fiestas!" }
+    : christmasEveToday
+      ? { en: "Christmas Eve", es: "Nochebuena" }
+      : { en: "Merry Christmas!", es: "\u00a1Feliz Navidad!" };
+  const christmasNotice = christmasDayToday
+    ? { en: "Closed today \u2014 back tomorrow at 10:30 AM.", es: "Cerrado hoy \u2014 volvemos ma\u00f1ana a las 10:30 AM." }
+    : christmasEveToday
+      ? { en: "Today: 10:30 AM \u2013 5:00 PM \u00b7 Closed tomorrow for Christmas.", es: "Hoy: 10:30 AM \u2013 5:00 PM \u00b7 Cerrado ma\u00f1ana por Navidad." }
+      : !christmasUpcoming
+        ? { en: "Back to regular hours \u2014 see below.", es: "Volvemos al horario normal \u2014 ver abajo." }
+        : { en: "Christmas Eve 10:30 AM \u2013 5:00 PM \u00b7 Closed Christmas Day.", es: "Nochebuena 10:30 AM \u2013 5:00 PM \u00b7 Cerrado el d\u00eda de Navidad." };
   const popularItems = useMemo(
     () => ["11", "13", "16"].map((id) => menuItems.find((item) => item.id === id)!),
     [],
@@ -703,7 +805,7 @@ export function TaqueriaSite() {
   }[language];
 
   return (
-    <div id="top" className={thanksgivingToday ? "site-shell harvest" : "site-shell"}>
+    <div id="top" className={`site-shell${thanksgivingToday ? " harvest" : ""}${christmasSeason && !thanksgivingToday ? " merry" : ""}`}>
       <a className="skip-link" href="#main-content">{language === "en" ? "Skip to content" : "Saltar al contenido"}</a>
       <nav className={navHidden ? "top-nav is-hidden" : "top-nav"} aria-label={language === "en" ? "Primary navigation" : "Navegación principal"}>
         <a className="brand-link" href="#top" aria-label="Taqueria California home">
@@ -730,6 +832,11 @@ export function TaqueriaSite() {
       {thanksgivingToday && <aside className="thanksgiving-banner" aria-label={language === "en" ? "Thanksgiving hours" : "Horario de Acción de Gracias"}>
         <span aria-hidden="true">🍁</span>
         <span><strong>{language === "en" ? "Happy Thanksgiving!" : "¡Feliz Día de Acción de Gracias!"}</strong> {language === "en" ? "Today's hours" : "Horario de hoy"}: 10:30 AM – 5:00 PM</span>
+      </aside>}
+      <ChristmasPopup language={language} active={christmasEveToday || christmasDayToday} />
+      {christmasSeason && <aside className="christmas-banner" aria-label={language === "en" ? "Christmas hours" : "Horario de Navidad"}>
+        <span aria-hidden="true">🎄</span>
+        <span><strong>{christmasGreeting[language]}</strong> {christmasNotice[language]}</span>
       </aside>}
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
@@ -921,6 +1028,10 @@ export function TaqueriaSite() {
                     <tr><th scope="row">{language === "en" ? "Saturday" : "Sábado"}</th><td>10:30 AM – 11:00 PM</td></tr>
                   </> : <tr><th scope="row">{text.fridaySaturday}</th><td>10:30 AM – 11:00 PM</td></tr>}
                   <tr><th scope="row">{text.sunday}</th><td>10:30 AM – 10:00 PM</td></tr>
+                  {christmasUpcoming && <>
+                    <tr className="christmas-hours-row"><th scope="row">{language === "en" ? (christmasEveToday ? "Christmas Eve (today)" : "Christmas Eve") : (christmasEveToday ? "Nochebuena (hoy)" : "Nochebuena")}</th><td>10:30 AM – 5:00 PM</td></tr>
+                    <tr className="christmas-hours-row"><th scope="row">{language === "en" ? (christmasDayToday ? "Christmas Day (today)" : "Christmas Day") : (christmasDayToday ? "Navidad (hoy)" : "Navidad")}</th><td>{text.closedLabel}</td></tr>
+                  </>}
                 </tbody>
               </table>
             </div>
