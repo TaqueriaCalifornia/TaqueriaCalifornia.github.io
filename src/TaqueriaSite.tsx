@@ -612,6 +612,34 @@ function ThanksgivingPopup({ language, active }: { language: Language; active: b
   );
 }
 
+// Shared by the greeting's celebration burst and the on-load flurry.
+function SnowShower({ glyphs, count = 18 }: { glyphs: string[]; count?: number }) {
+  return (
+    <div className="snow-shower" aria-hidden="true">
+      {Array.from({ length: count }, (_, i) => (
+        <span key={i} style={{ left: (2 + (i * 37) % 94) + "%", fontSize: (18 + i % 4 * 3) + "px",
+          animationDelay: ((i * 7) % 13) * 65 + "ms", animationDuration: (3600 + i % 4 * 285) + "ms" }}>
+          <i style={{ animationDelay: (-i * 310) + "ms" }}>{glyphs[i % glyphs.length]}</i>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+// A flurry on every page load through the season. Skipped on the 24th and 25th: those days
+// open with the greeting, which runs its own burst on dismiss, and snow behind the modal
+// backdrop would just be wasted.
+function SnowOnLoad({ active }: { active: boolean }) {
+  const [falling, setFalling] = useState(false);
+  useEffect(() => {
+    if (!active || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setFalling(true);
+    const timer = window.setTimeout(() => setFalling(false), 5200);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+  return falling ? <SnowShower glyphs={["❄️", "❄️", "🌮"]} count={20} /> : null;
+}
+
 // Mirrors ThanksgivingPopup. Only mounted on the 24th and 25th: a modal on every visit
 // across a three-week season would wear thin, so the rest of the season uses the banner.
 function ChristmasPopup({ language, active }: { language: Language; active: boolean }) {
@@ -632,16 +660,7 @@ function ChristmasPopup({ language, active }: { language: Language; active: bool
     return () => window.clearTimeout(timer);
   }, [falling]);
   if (!active) return null;
-  if (dismissed) return falling ? (
-    <div className="snow-shower" aria-hidden="true">
-      {Array.from({ length: 18 }, (_, i) => (
-        <span key={i} style={{ left: (2 + (i * 37) % 94) + "%", fontSize: (18 + i % 4 * 3) + "px",
-          animationDelay: ((i * 7) % 13) * 65 + "ms", animationDuration: (3600 + i % 4 * 285) + "ms" }}>
-          <i style={{ animationDelay: (-i * 310) + "ms" }}>{i % 3 === 0 ? "🌮" : i % 3 === 1 ? "❄️" : "🎄"}</i>
-        </span>
-      ))}
-    </div>
-  ) : null;
+  if (dismissed) return falling ? <SnowShower glyphs={["🌮", "❄️", "🎄"]} /> : null;
   const spanish = language === "es";
   const eve = isLocalDate(christmasEve);
   return (
@@ -834,6 +853,7 @@ export function TaqueriaSite() {
         <span><strong>{language === "en" ? "Happy Thanksgiving!" : "¡Feliz Día de Acción de Gracias!"}</strong> {language === "en" ? "Today's hours" : "Horario de hoy"}: 10:30 AM – 5:00 PM</span>
       </aside>}
       <ChristmasPopup language={language} active={christmasEveToday || christmasDayToday} />
+      <SnowOnLoad active={christmasSeason && !christmasEveToday && !christmasDayToday} />
       {christmasSeason && <aside className="christmas-banner" aria-label={language === "en" ? "Christmas hours" : "Horario de Navidad"}>
         <span aria-hidden="true">🎄</span>
         <span><strong>{christmasGreeting[language]}</strong> {christmasNotice[language]}</span>
