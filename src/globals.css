@@ -735,43 +735,52 @@ footer a {
 .harvest .thanksgiving-banner {background:#f5d29d;border-block:1px solid #b67b43}
 
 /* --- Christmas ----------------------------------------------------------- */
-.christmas-popup { border: 0; padding: 0; width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border-radius: 26px; background: #f7fbf6; color: #14362a; box-shadow: 0 24px 100px #0006; }
-.christmas-popup::backdrop { background: #0c1f17d1; backdrop-filter: blur(6px); }
-.christmas-card { position: relative; padding: 38px 32px 32px; text-align: center; overflow: hidden; background: radial-gradient(ellipse at top, #cfe8d488, transparent 65%); }
-.christmas-close { position: absolute; right: 12px; top: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #14362a0f; color: #14362a; font-size: 27px; cursor: pointer; }
+.christmas-popup { border: 0; padding: 0; width: min(500px, calc(100% - 32px)); max-height: calc(100dvh - 32px); border-radius: 26px; background: #fffaf1; color: #123d2e; box-shadow: 0 24px 100px #0006; }
+.christmas-popup::backdrop { background: #0b2119d6; backdrop-filter: blur(6px); }
+.christmas-card { position: relative; padding: 38px 32px 32px; text-align: center; overflow: hidden; background: radial-gradient(ellipse at top, #f3dfa880, transparent 65%); }
+.christmas-close { position: absolute; right: 12px; top: 10px; width: 38px; height: 38px; border: 0; border-radius: 50%; background: #123d2e12; color: #123d2e; font-size: 27px; cursor: pointer; }
 .christmas-trees { font-size: 38px; letter-spacing: 8px; margin: 2px 0 18px; }
-.christmas-kicker { text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 900; color: #a3202a; }
+.christmas-kicker { text-transform: uppercase; letter-spacing: .16em; font-size: 11px; font-weight: 900; color: #a8192a; }
 .christmas-card h2 { font-family: "Oswald", sans-serif; font-size: clamp(32px, 7vw, 44px); line-height: 1.15; margin: 16px 0; text-transform: uppercase; }
 .christmas-card > p:not(.christmas-kicker) { font-size: 15px; line-height: 1.6; }
-.christmas-hours { margin: 24px 0 12px; padding: 20px 10px; border-block: 1px solid #2f7a523b; }
+.christmas-hours { margin: 24px 0 12px; padding: 20px 10px; border-block: 1px solid #c9a45a66; }
 .christmas-hours span { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; font-weight: 900; }
 .christmas-hours strong { display: block; margin-top: 6px; font-size: clamp(22px, 5.8vw, 30px); }
-.christmas-note { color: #4a6b5b; }
-.christmas-ok { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; padding: 16px; margin-top: 22px; border: 0; border-radius: 12px; background: #14402a; color: #f4faf3; font-weight: 900; cursor: pointer; }
-.christmas-ok:hover { background: #0d2c1d; }
-.christmas-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: #14402a; color: #f4faf3; font-size: 14px; text-align: center; line-height: 1.5; }
+.christmas-note { color: #5b5446; }
+.christmas-ok { display: flex; align-items: center; justify-content: center; gap: 20px; width: 100%; padding: 16px; margin-top: 22px; border: 0; border-radius: 12px; background: #123d2e; color: #fbf6ec; font-weight: 900; cursor: pointer; }
+.christmas-ok:hover { background: #0b2a20; }
+.christmas-banner { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 20px; background: #a8192a; color: #fff8ec; font-size: 14px; text-align: center; line-height: 1.5; }
 .christmas-banner strong { margin-right: 6px; }
-.christmas-hours-row { color: #a3202a; font-weight: 900; }
+.christmas-hours-row, .christmas-hours-row th, .christmas-hours-row td { color: #a8192a; font-weight: 900; }
 @media (max-width: 480px) { .christmas-card { padding: 34px 22px 24px; } .christmas-banner { font-size: 13px; } }
 
-/* The Tulsa date check on the site shell limits these colors to the Christmas season. */
+/* The Tulsa date check on the site shell limits these colors to the Christmas season.
+   Palette runs 60/30/10: warm ivory carries the page, evergreen the panels, cranberry and
+   gold are the accents. Ivory rather than a cool green-white is what keeps the red and green
+   from reading as a traffic light. Red stays off the dark green panels, because complements
+   at similar value shimmer along their edges; gold does that job there instead. */
 .merry {
   display: flow-root;
-  --red: #b4232c;
-  --gold: #efc765;
-  background-color: #f3f7f2;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='142' viewBox='0 0 170 142'%3E%3Cg fill='none' stroke='%232f7a52' stroke-opacity='.17' stroke-width='1.4' transform='translate(28 26)'%3E%3Cpath d='M0 -12V12M-10.4 -6L10.4 6M-10.4 6L10.4 -6M0 -8l3.2 3.2M0 -8l-3.2 3.2M0 8l3.2 -3.2M0 8l-3.2 -3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b4232c' stroke-opacity='.13' stroke-width='1.4' transform='translate(114 98)'%3E%3Cpath d='M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(160deg,#f6f9f4,#dbe9dd 58%,#f4f8f3);
+  --red: #a8192a;
+  --gold: #e2bd6b;
+  /* Every price, kicker, chevron and drink heading on the dark panels turns gold at once. */
+  --green-bright: #e2bd6b;
+  background-color: #fbf6ec;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='142' viewBox='0 0 170 142'%3E%3Cg fill='none' stroke='%23b08a3e' stroke-opacity='.17' stroke-width='1.4' transform='translate(28 26)'%3E%3Cpath d='M0 -12V12M-10.4 -6L10.4 6M-10.4 6L10.4 -6M0 -8l3.2 3.2M0 -8l-3.2 3.2M0 8l3.2 -3.2M0 8l-3.2 -3.2'/%3E%3C/g%3E%3Cg fill='none' stroke='%23b4232c' stroke-opacity='.13' stroke-width='1.4' transform='translate(114 98)'%3E%3Cpath d='M0 -9V9M-7.8 -4.5L7.8 4.5M-7.8 4.5L7.8 -4.5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(170deg,#fdf9f1,#f3e9d7 60%,#faf4e8);
 }
-.merry .top-nav,.merry .mobile-actions,.merry footer {background-color:#14402a;color:#f3f8f2}
-.merry .hero h1 {color:#14362a}
-.merry .hero .eyebrow {color:#a3202a}
-.merry .hero-image-wrap {outline:3px solid #cde0cf;box-shadow:0 14px 35px #14402a35}
-.merry .dark-section {background:linear-gradient(140deg,#123a27,#0b2318 70%);border-color:#2f7a52}
-.merry .menu-card,.merry .popular-card,.merry .drink-card {background:#102a1d;border-color:#2f6b47}
-.merry .menu-card-price,.merry .popular-body strong,.merry .section-kicker {color:#8fe0a0}
-.merry .meat-options li::before {background:#efc765}
-.merry .visit-section {background:#fbfdfa;border:1px solid #bdd7c0}
-.merry .visit-section .section-kicker {color:#a3202a}
+.merry .top-nav,.merry .mobile-actions,.merry footer {background-color:#123d2e;color:#fbf6ec}
+.merry .hero h1 {color:#123d2e}
+.merry .hero .eyebrow {color:#a8192a}
+.merry .hero-image-wrap {outline:3px solid #ecdcb4;box-shadow:0 16px 38px #123d2e33}
+.merry .dark-section {background:linear-gradient(150deg,#164a37,#0c2c21 72%);border-color:#c9a45a59}
+.merry .specials-section {border-color:#e2bd6b}
+.merry .menu-card,.merry .popular-card,.merry .drink-card,.merry .special-card {background:#0d2f23;border-color:#e2bd6b33}
+.merry .category-expand {background:#0f3528;border-color:#e2bd6b40}
+.merry .category-expand:hover,.merry .menu-shortcuts a:hover {background:#164a37}
+.merry .menu-shortcuts a {border-color:#e2bd6b66}
+.merry .meat-options li::before {background:var(--gold)}
+.merry .visit-section {background:#fffdf8;border:1px solid #ead9b0}
+.merry .visit-section .section-kicker {color:#a8192a}
 
 .taco-shower,.snow-shower { position:fixed; inset:0; z-index:1500; pointer-events:none; overflow:hidden; }
 .taco-shower > span,.snow-shower > span { position:absolute; top:-48px; animation:taco-descent 4s linear both; }
