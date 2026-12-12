@@ -558,11 +558,14 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = `menu-item-${item.id}-details`;
   const number = item.id.startsWith("side") ? null : `#${item.id}`;
+  const { width, height } = imageDimensions[item.image];
   const photoDialog = useRef<HTMLDialogElement>(null);
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [fullPhoto, setFullPhoto] = useState(false);
 
   useEffect(() => {
     if (!photoOpen) return;
+    photoDialog.current?.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
@@ -571,7 +574,8 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
     <article className={`menu-card${expanded ? " is-open" : ""}`}>
       <button type="button" className="menu-card-image-wrap photo-trigger"
         aria-label={`${language === "en" ? "Enlarge photo:" : "Ampliar foto:"} ${item.name[language]}`}
-        onClick={() => { setPhotoOpen(true); photoDialog.current?.showModal(); }}>
+        aria-haspopup="dialog"
+        onClick={() => setPhotoOpen(true)}>
         <ResponsiveImage
           image={item.image}
           alt={item.name[language]}
@@ -580,18 +584,37 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
           sizes="(max-width: 720px) 74px, 94px"
         />
       </button>
-      <dialog ref={photoDialog} className="photo-dialog" aria-label={item.name[language]}
-        onClose={() => setPhotoOpen(false)}
+      {photoOpen && <dialog ref={photoDialog} className="photo-dialog" aria-label={item.name[language]}
+        style={fullPhoto ? { "--photo-ratio": width / height } : undefined}
+        onClose={() => { setFullPhoto(false); setPhotoOpen(false); }}
         onClick={(event) => { if (event.target === event.currentTarget) photoDialog.current?.close(); }}>
-        {photoOpen && <div className="photo-preview">
+        <div className="photo-preview">
           <button type="button" className="photo-close" autoFocus
             aria-label={language === "en" ? "Close photo" : "Cerrar foto"}
-            onClick={() => photoDialog.current?.close()}>×</button>
-          <ResponsiveImage image={item.image} alt={item.name[language]} className="photo-enlarged" sizes="(max-width: 720px) 92vw, 680px" priority />
-          <div className="photo-caption"><h2>{item.name[language]}</h2><strong><Price item={item} language={language} /></strong></div>
-          <p className="photo-description">{item.description[language]}</p>
-        </div>}
-      </dialog>
+            onClick={() => photoDialog.current?.close()}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" aria-hidden="true">
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+          </button>
+          <button type="button" className="photo-frame" aria-pressed={fullPhoto}
+            aria-label={language === "en" ? "Show full photo" : "Mostrar foto completa"}
+            onClick={() => setFullPhoto(!fullPhoto)}>
+            <ResponsiveImage image={item.image} alt={item.name[language]} className="photo-enlarged" sizes={fullPhoto ? "min(96vw, 1080px)" : "min(92vw, 580px)"} priority />
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d={fullPhoto ? "M3 9h6V3M21 15h-6v6M9 9L3 3m12 12 6 6" : "M3 9V3h6M21 15v6h-6M3 3l7 7m11 11-7-7"} />
+            </svg>
+          </button>
+          <div className={item.name[language].length > 16 ? "photo-info long-title" : "photo-info"}>
+            <div className="photo-category">
+              {number && <span>{number}</span>}
+              {categoryLabels[item.category][language]}
+            </div>
+            <h2>{item.name[language]}</h2>
+            <strong><Price item={item} language={language} /></strong>
+            <p className="photo-description">{item.description[language]}</p>
+          </div>
+        </div>
+      </dialog>}
       <button
         className="menu-card-summary"
         type="button"
