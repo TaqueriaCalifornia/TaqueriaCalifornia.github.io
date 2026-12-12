@@ -637,6 +637,19 @@ footer a {
 .specials-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
 .special-card { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: center; gap: 5%; }
 .special-card:has(.special-feature) { grid-template-columns: min(48%, 380px) minmax(0, 1fr); }
+@media (min-width: 721px) {
+  .specials-list:has(> li + li) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .specials-list:has(> li + li) .special-card {
+    grid-template-columns: 1fr;
+    align-content: start;
+    gap: 14px;
+    text-align: center;
+  }
+  .specials-list:has(> li + li) .special-body p { font-size: 17px; }
+}
 .special-feature {
   overflow: hidden;
   border-radius: 17px;
@@ -644,9 +657,10 @@ footer a {
   color: var(--paper);
   box-shadow: 0 4px 12px #32221116;
 }
-/* Frame just the plate from the supplied 10:9 flyer, excluding its printed prices. */
 .special-plate { position: relative; aspect-ratio: 1.32; overflow: hidden; }
-.special-poster { position: absolute; left: 0; top: 0; width: 141.5%; height: auto; transform: translateY(-15.2%); }
+.special-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Keep the printed prices on the chicken flyer outside the photo frame. */
+#special-11 .special-poster { width: 141.5%; height: auto; transform: translateY(-15.2%); }
 .special-badge {
   position: absolute;
   left: 13px;
@@ -679,7 +693,8 @@ footer a {
 }
 .special-portions {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   margin: 0;
   padding: 9px 0 12px;
   text-align: center;
@@ -687,6 +702,10 @@ footer a {
 .special-portions div + div { border-left: 1px solid #ffffff36; }
 .special-portions dt { font-size: 13px; font-weight: 700; line-height: 1.25; }
 .special-portions dd { margin: 3px 0 0; color: var(--gold); font-size: 23px; font-weight: 900; line-height: 1.1; letter-spacing: -.025em; }
+.special-single-price { margin: 0; padding: 6px 0 12px; color: var(--gold); font-size: 27px; font-weight: 900; line-height: 1.1; text-align: center; }
+@media (min-width: 721px) {
+  .special-single-price { font-size: 30px; padding: 12px 0 20px; }
+}
 
 .special-image-wrap { position: relative; min-height: 200px; background: #111; }
 .special-image-wrap picture,

@@ -302,20 +302,23 @@ const menuItems: MenuItem[] = [
   },
 ];
 
-// Current specials, shown right under the hero and as a sale price on the menu.
-// Point each at a menu item by id with its special price; an empty list hides
-// the section.
-type Special = {
-  itemId: string;
-  price: string;
-  poster?: {
-    src: string;
-    srcSet: string;
-    description: Translated;
-    portions: { label: Translated; price: string }[];
-  };
-};
+type SpecialPoster = {
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+  description: Translated;
+} & (
+  | { portions: { label: Translated; price: string }[] }
+  | { price: string }
+);
 
+// Standalone plates don't change the price of an existing menu item.
+type Special =
+  | { itemId: string; price: string; poster?: SpecialPoster }
+  | { id: string; name: Translated; poster: SpecialPoster };
+
+const specialSizes = "(max-width: 720px) min(100vw - 32px, 480px), 420px";
 const chickenComboPrice = "$10";
 const specials: Special[] = [
   {
@@ -323,6 +326,8 @@ const specials: Special[] = [
     price: chickenComboPrice,
     poster: {
       src: "/media/pollo-asado-special.webp",
+      width: 1000,
+      height: 900,
       srcSet: "/media/pollo-asado-special-360.webp 360w, /media/pollo-asado-special-640.webp 640w, /media/pollo-asado-special-800.webp 800w, /media/pollo-asado-special.webp 1000w",
       description: {
         en: "Grilled chicken with rice, refried beans, fresh salad, lime, pickled carrots, grilled pepper and onion.",
@@ -335,16 +340,37 @@ const specials: Special[] = [
       ],
     },
   },
+  {
+    id: "carne-asada",
+    name: { en: "Carne Asada", es: "Carne Asada" },
+    poster: {
+      src: "/media/carne-asada-plate-1080.webp",
+      width: 1080,
+      height: 810,
+      srcSet: "/media/carne-asada-plate-480.webp 480w, /media/carne-asada-plate-800.webp 800w, /media/carne-asada-plate-1080.webp 1080w, /media/carne-asada-plate-1440.webp 1440w",
+      description: {
+        en: "Grilled steak with onions, rice, refried beans, salad, avocado, lime and a grilled pepper.",
+        es: "Carne asada con cebolla, arroz, frijoles refritos, ensalada, aguacate, limón y chile asado.",
+      },
+      price: "$14",
+    },
+  },
 ];
 
 const popularItems = ["11", "13", "16"].map((id) => menuItems.find((item) => item.id === id)!);
-const specialPrice = (itemId: string) => specials.find((special) => special.itemId === itemId)?.price;
+function specialPrice(itemId: string) {
+  for (const special of specials) {
+    if ("itemId" in special && special.itemId === itemId) return special.price;
+  }
+}
 
 // An id that no longer matches a menu item is skipped rather than crashing the page.
-const specialItems = specials.flatMap((special) => {
+const specialItems = specials.map((special) => {
+  if (!("itemId" in special)) return special;
   const item = menuItems.find((menuItem) => menuItem.id === special.itemId);
-  return item ? [{ ...item, poster: special.poster }] : [];
-});
+  if (!item || !special.poster) return item;
+  return { id: item.id, name: item.name, poster: special.poster };
+}).filter((item) => item !== undefined);
 
 function Price({ item, language }: { item: MenuItem; language: Language }) {
   const sale = specialPrice(item.id);
@@ -935,33 +961,37 @@ export function TaqueriaSite() {
         {specialItems.length > 0 && (
           <section className="specials-section" id="specials" aria-label={text.specials}>
             <ul className="specials-list">
-              {specialItems.map((item) => (
-                <li className="special-card" key={item.id}>
-                  {item.poster ? (
+              {specialItems.map((item, index) => (
+                <li className="special-card" key={item.id} id={`special-${item.id}`}>
+                  {"poster" in item ? (
                     <div className="special-feature">
                       <div className="special-plate">
                         <img
                           className="special-poster"
                           alt=""
-                          width="1000"
-                          height="900"
-                          loading={mobile ? "eager" : "lazy"}
-                          fetchPriority={mobile ? "high" : "auto"}
-                          sizes="(max-width: 720px) min(100vw - 32px, 480px), 380px"
+                          width={item.poster.width}
+                          height={item.poster.height}
+                          loading={mobile && index === 0 ? "eager" : "lazy"}
+                          fetchPriority={mobile && index === 0 ? "high" : "auto"}
+                          sizes={index === 0 ? specialSizes : `auto, ${specialSizes}`}
                           srcSet={item.poster.srcSet}
                           src={item.poster.src}
                         />
                         <span className="special-badge">{text.specialBadge}</span>
                       </div>
                       <h2>{item.name[language]}</h2>
-                      <dl className="special-portions">
-                        {item.poster.portions.map(({ label, price }) => (
-                          <div key={label.en}>
-                            <dt>{label[language]}</dt>
-                            <dd>{price}</dd>
-                          </div>
-                        ))}
-                      </dl>
+                      {"portions" in item.poster ? (
+                        <dl className="special-portions">
+                          {item.poster.portions.map(({ label, price }) => (
+                            <div key={label.en}>
+                              <dt>{label[language]}</dt>
+                              <dd>{price}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      ) : (
+                        <p className="special-single-price">{item.poster.price}</p>
+                      )}
                     </div>
                   ) : (
                     <div className="special-image-wrap">
@@ -970,9 +1000,9 @@ export function TaqueriaSite() {
                     </div>
                   )}
                   <div className="special-body">
-                    {!item.poster && <h3>{item.name[language]}</h3>}
-                    <p>{(item.poster?.description ?? item.description)[language]}</p>
-                    {!item.poster && <p className="special-price"><Price item={item} language={language} /></p>}
+                    {!("poster" in item) && <h3>{item.name[language]}</h3>}
+                    <p>{("poster" in item ? item.poster.description : item.description)[language]}</p>
+                    {!("poster" in item) && <p className="special-price"><Price item={item} language={language} /></p>}
                   </div>
                 </li>
               ))}
