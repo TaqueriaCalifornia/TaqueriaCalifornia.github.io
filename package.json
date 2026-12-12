@@ -12,13 +12,9 @@
     "test": "npm run build && node --test tests/static-site.test.mjs"
   },
   "dependencies": {
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
+    "preact": "10.29.8"
   },
   "devDependencies": {
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
-    "@vitejs/plugin-react": "6.0.2",
     "typescript": "5.9.3",
     "vite": "8.1.5"
   }

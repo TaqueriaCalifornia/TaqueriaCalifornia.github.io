@@ -1,6 +1,4 @@
-"use client";
-
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "preact/hooks";
 
 type Language = "en" | "es";
 type Translated = { en: string; es: string };
@@ -24,26 +22,26 @@ const googleMapsUrl =
   "https://www.google.com/maps/place/Taqueria+California/@36.1612821,-95.968302,15z/data=!3m1!4b1!4m6!3m5!1s0x87b6edd81b4b27a5:0x9f60e79051aabf41!8m2!3d36.1612825!4d-95.9580237!16s%2Fg%2F11mvwkzcx1";
 
 const imageDimensions = {
-  truck: { width: 1200, height: 800 },
-  "pollo-asado": { width: 675, height: 1200 },
-  quesabirria: { width: 1200, height: 900 },
-  ceviche: { width: 900, height: 1200 },
-  "taco-plate": { width: 1200, height: 866 },
-  torta: { width: 1162, height: 1200 },
-  burrito: { width: 1200, height: 1043 },
-  quesadilla: { width: 1158, height: 1200 },
-  mulitas: { width: 1200, height: 800 },
-  sopes: { width: 675, height: 1200 },
-  tostadas: { width: 1200, height: 671 },
-  hotdogs: { width: 1133, height: 1200 },
-  "torta-jamon": { width: 1200, height: 675 },
-  enchiladas: { width: 675, height: 1200 },
-  "taco-combo": { width: 1174, height: 1200 },
-  "carnitas-combo": { width: 898, height: 1200 },
-  "steak-ranchero": { width: 1200, height: 800 },
-  "quesabirria-combo": { width: 845, height: 1200 },
-  "rice-beans": { width: 900, height: 1200 },
-  tamales: { width: 1200, height: 800 },
+  truck: { width: 1200, height: 800, smallWidth: 640 },
+  "pollo-asado": { width: 675, height: 1200, smallWidth: 360 },
+  quesabirria: { width: 1200, height: 900, smallWidth: 640 },
+  ceviche: { width: 900, height: 1200, smallWidth: 480 },
+  "taco-plate": { width: 1200, height: 866, smallWidth: 640 },
+  torta: { width: 1162, height: 1200, smallWidth: 620 },
+  burrito: { width: 1200, height: 1043, smallWidth: 640 },
+  quesadilla: { width: 1158, height: 1200, smallWidth: 618 },
+  mulitas: { width: 1200, height: 800, smallWidth: 640 },
+  sopes: { width: 675, height: 1200, smallWidth: 360 },
+  tostadas: { width: 1200, height: 671, smallWidth: 640 },
+  hotdogs: { width: 1133, height: 1200, smallWidth: 604 },
+  "torta-jamon": { width: 1200, height: 675, smallWidth: 640 },
+  enchiladas: { width: 675, height: 1200, smallWidth: 360 },
+  "taco-combo": { width: 1174, height: 1200, smallWidth: 626 },
+  "carnitas-combo": { width: 898, height: 1200, smallWidth: 479 },
+  "steak-ranchero": { width: 1200, height: 800, smallWidth: 640 },
+  "quesabirria-combo": { width: 845, height: 1200, smallWidth: 450 },
+  "rice-beans": { width: 900, height: 1200, smallWidth: 480 },
+  tamales: { width: 1200, height: 800, smallWidth: 640 },
 } as const;
 
 const ingredientLabels: Record<string, Translated> = {
@@ -307,16 +305,45 @@ const menuItems: MenuItem[] = [
 // Current specials, shown right under the hero and as a sale price on the menu.
 // Point each at a menu item by id with its special price; an empty list hides
 // the section.
-const specials: { itemId: string; price: string }[] = [
-  { itemId: "11", price: "$10" },
+type Special = {
+  itemId: string;
+  price: string;
+  poster?: {
+    src: string;
+    srcSet: string;
+    description: Translated;
+    portions: { label: Translated; price: string }[];
+  };
+};
+
+const chickenComboPrice = "$10";
+const specials: Special[] = [
+  {
+    itemId: "11",
+    price: chickenComboPrice,
+    poster: {
+      src: "/media/pollo-asado-special.webp",
+      srcSet: "/media/pollo-asado-special-360.webp 360w, /media/pollo-asado-special-640.webp 640w, /media/pollo-asado-special-800.webp 800w, /media/pollo-asado-special.webp 1000w",
+      description: {
+        en: "Grilled chicken with rice, refried beans, fresh salad, lime, pickled carrots, grilled pepper and onion.",
+        es: "Pollo asado con arroz, frijoles refritos, ensalada fresca, limón, zanahorias en vinagre, chile y cebolla asada.",
+      },
+      portions: [
+        { label: { en: "1 piece", es: "1 pieza" }, price: "$7" },
+        { label: { en: "2 pieces", es: "2 piezas" }, price: chickenComboPrice },
+        { label: { en: "3 pieces", es: "3 piezas" }, price: "$13" },
+      ],
+    },
+  },
 ];
 
+const popularItems = ["11", "13", "16"].map((id) => menuItems.find((item) => item.id === id)!);
 const specialPrice = (itemId: string) => specials.find((special) => special.itemId === itemId)?.price;
 
 // An id that no longer matches a menu item is skipped rather than crashing the page.
 const specialItems = specials.flatMap((special) => {
   const item = menuItems.find((menuItem) => menuItem.id === special.itemId);
-  return item ? [item] : [];
+  return item ? [{ ...item, poster: special.poster }] : [];
 });
 
 function Price({ item, language }: { item: MenuItem; language: Language }) {
@@ -337,6 +364,12 @@ function Price({ item, language }: { item: MenuItem; language: Language }) {
 const categoryLabels: Record<MenuCategory, Translated> = {
   single: { en: "Single Plates", es: "Platos Individuales" },
   combos: { en: "Combo Plates", es: "Platos Combo" },
+  sides: { en: "Sides", es: "Extras" },
+};
+
+const shortcutLabels: Record<MenuCategory, Translated> = {
+  single: { en: "Plates", es: "Platos" },
+  combos: { en: "Combos", es: "Combos" },
   sides: { en: "Sides", es: "Extras" },
 };
 
@@ -371,49 +404,38 @@ const christmasTo = "2027-01-01";
 const christmasEve = "2026-12-24";
 const christmasDay = "2026-12-25";
 
-function localDateString() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(new Date());
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
-}
+const tulsaClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Chicago",
+  weekday: "short",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 
-function isLocalDate(date: string) {
-  return localDateString() === date;
-}
-
-// ISO dates sort lexicographically, so the season spans the new year with no date math.
-function isLocalDateBetween(from: string, to: string) {
-  const today = localDateString();
-  return today >= from && today <= to;
-}
-
-function getOpenStatus() {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Chicago",
-    weekday: "short",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).formatToParts(new Date());
+function getStoreHours() {
+  const parts = tulsaClock.formatToParts(new Date());
   const value = (type: Intl.DateTimeFormatPartTypes) =>
     parts.find((part) => part.type === type)?.value ?? "0";
   const weekday = value("weekday");
-  const todayOverride = value("year") === "2026" && value("month") === "10" && value("day") === "20";
-  const minutes = (Number(value("hour")) % 24) * 60 + Number(value("minute"));
-  const closeMinutes = isLocalDate(thanksgivingDate) || isLocalDate(christmasEve) ? 17 * 60 : weekday === "Fri" || weekday === "Sat" ? 23 * 60 : 22 * 60;
-  const lateFriday = isLocalDate("2026-11-27");
+  const today = `${value("year")}-${value("month")}-${value("day")}`;
+  const minutes = Number(value("hour")) * 60 + Number(value("minute"));
+  return { today, openStatus: getOpenStatus(today, weekday, minutes) };
+}
+
+function getOpenStatus(today: string, weekday: string, minutes: number) {
+  const earlyClose = today === thanksgivingDate || today === christmasEve;
+  const closeMinutes = earlyClose ? 17 * 60 : weekday === "Fri" || weekday === "Sat" ? 23 * 60 : 22 * 60;
+  const lateFriday = today === "2026-11-27";
   const openingMinutes = lateFriday ? 15 * 60 : 10 * 60 + 30;
   const openingLabel = lateFriday ? "3:00 PM" : "10:30 AM";
   const closeLabel = closeMinutes === 17 * 60 ? "5:00 PM" : closeMinutes === 23 * 60 ? "11:00 PM" : "10:00 PM";
 
   // Closed all day for Christmas. Checked before the Tuesday rule so the badge names the
   // holiday even in a year when December 25 lands on a Tuesday.
-  if (isLocalDate(christmasDay)) {
+  if (today === christmasDay) {
     return {
       isOpen: false,
       en: "Closed for Christmas \u00b7 opens tomorrow at 10:30 AM",
@@ -422,7 +444,7 @@ function getOpenStatus() {
   }
 
   // Closed all day Tuesday, so Monday night points at Wednesday rather than "tomorrow".
-  if (weekday === "Tue" && !todayOverride) {
+  if (weekday === "Tue" && today !== "2026-10-20") {
     return {
       isOpen: false,
       en: "Closed today · opens Wednesday at 10:30 AM",
@@ -430,8 +452,10 @@ function getOpenStatus() {
     };
   }
   if (minutes >= openingMinutes && minutes < closeMinutes) {
+    const until = closeLabel.replace(":00", "");
     return {
       isOpen: true,
+      short: { en: `Open now · Until ${until}`, es: `Abierto · Hasta las ${until}` },
       en: `Open now · Today: ${openingLabel} – ${closeLabel}`,
       es: `Abierto ahora · Hoy: ${openingLabel} – ${closeLabel}`,
     };
@@ -444,15 +468,15 @@ function getOpenStatus() {
     };
   }
   // Christmas Eve closes at 5 PM and Christmas Day is dark, so that night skips to Saturday.
-  const nextOpen = isLocalDate(christmasEve)
+  const nextOpen = today === christmasEve
     ? { en: "Saturday", es: "el sábado" }
     : weekday === "Mon"
       ? { en: "Wednesday", es: "el miércoles" }
       : { en: "tomorrow", es: "mañana" };
   return {
     isOpen: false,
-    en: `Closed · opens ${nextOpen.en} at ${isLocalDate(thanksgivingDate) ? "3:00 PM" : "10:30 AM"}`,
-    es: `Cerrado · abre ${nextOpen.es} a las ${isLocalDate(thanksgivingDate) ? "3:00 PM" : "10:30 AM"}`,
+    en: `Closed · opens ${nextOpen.en} at ${today === thanksgivingDate ? "3:00 PM" : "10:30 AM"}`,
+    es: `Cerrado · abre ${nextOpen.es} a las ${today === thanksgivingDate ? "3:00 PM" : "10:30 AM"}`,
   };
 }
 
@@ -462,40 +486,43 @@ function ResponsiveImage({
   className,
   sizes,
   priority = false,
+  thumbnail = false,
 }: {
   image: keyof typeof imageDimensions;
   alt: string;
   className: string;
   sizes: string;
   priority?: boolean;
+  thumbnail?: boolean;
 }) {
-  const dimensions = imageDimensions[image];
+  const [fallback, setFallback] = useState(false);
+  // The original 640 and 1200 files are named for the longest edge.
+  const { width, height, smallWidth } = imageDimensions[image];
+  const base = `/media/${image}`;
+  const originals = (extension: string) =>
+    `${base}-640.${extension} ${smallWidth}w, ${base}-1200.${extension} ${width}w`;
+  const avif = image === "truck"
+    ? `${base}-480.avif 480w, ${base}-960.avif 960w, ${originals("avif")}`
+    : smallWidth === 360 ? originals("avif") : `${base}-360.avif 360w, ${originals("avif")}`;
+
   return (
     <picture>
-      <source
-        type="image/avif"
-        srcSet={`/media/${image}-640.avif 640w, /media/${image}-1200.avif 1200w`}
-        sizes={sizes}
-      />
+      {!fallback && thumbnail && (
+        <source type="image/avif" srcSet={`${base}-192.avif`} />
+      )}
+      {!fallback && !thumbnail && <source type="image/avif" sizes={sizes} srcSet={avif} />}
       <img
         className={className}
-        src={`/media/${image}-1200.jpg`}
-        srcSet={`/media/${image}-640.jpg 640w, /media/${image}-1200.jpg 1200w`}
-        sizes={sizes}
-        width={dimensions.width}
-        height={dimensions.height}
+        width={width}
+        height={height}
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
         decoding="async"
-        onError={(event) => {
-          const failedImage = event.currentTarget;
-          failedImage.parentElement?.querySelector("source")?.remove();
-          failedImage.srcset = "";
-          if (failedImage.dataset.fallback) return;
-          failedImage.dataset.fallback = "true";
-          failedImage.src = `/media/${image}-640.jpg`;
-        }}
+        sizes={sizes}
+        srcSet={fallback ? undefined : originals("jpg")}
+        src={fallback ? `${base}-640.jpg` : `${base}-1200.jpg`}
+        onError={() => setFallback(true)}
       />
     </picture>
   );
@@ -504,6 +531,7 @@ function ResponsiveImage({
 function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
   const [expanded, setExpanded] = useState(false);
   const detailsId = `menu-item-${item.id}-details`;
+  const number = item.id.startsWith("side") ? null : `#${item.id}`;
   const photoDialog = useRef<HTMLDialogElement>(null);
   const [photoOpen, setPhotoOpen] = useState(false);
 
@@ -518,12 +546,12 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
       <button type="button" className="menu-card-image-wrap photo-trigger"
         aria-label={`${language === "en" ? "Enlarge photo:" : "Ampliar foto:"} ${item.name[language]}`}
         onClick={() => { setPhotoOpen(true); photoDialog.current?.showModal(); }}>
-        {item.id.startsWith("side") ? null : <span className="menu-number">#{item.id}</span>}
         <ResponsiveImage
           image={item.image}
           alt={item.name[language]}
           className="menu-card-image"
-          sizes="(max-width: 720px) 96px, (max-width: 980px) 40vw, 320px"
+          thumbnail
+          sizes="(max-width: 720px) 74px, 94px"
         />
       </button>
       <dialog ref={photoDialog} className="photo-dialog" aria-label={item.name[language]}
@@ -548,7 +576,10 @@ function MenuCard({ item, language }: { item: MenuItem; language: Language }) {
           if (!expanded) trackConversion("menu_item_open", { item: item.id });
         }}
       >
-        <span className="menu-card-name">{item.name[language]}</span>
+        <span className="menu-card-name">
+          {number && <span className="item-id">{number} </span>}
+          {item.name[language]}
+        </span>
         <span className="menu-card-price"><Price item={item} language={language} /></span>
         <span className="chevron" aria-hidden="true">⌄</span>
       </button>
@@ -642,27 +673,25 @@ function SnowOnLoad({ active }: { active: boolean }) {
 
 // Mirrors ThanksgivingPopup. Only mounted on the 24th and 25th: a modal on every visit
 // across a three-week season would wear thin, so the rest of the season uses the banner.
-function ChristmasPopup({ language, active }: { language: Language; active: boolean }) {
+function ChristmasPopup({ language, eve }: { language: Language; eve: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
-    if (!active || dismissed) return;
+    if (dismissed) return;
     const popup = dialog.current;
     popup?.showModal();
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { popup?.close(); document.body.style.overflow = previous; };
-  }, [active, dismissed]);
+  }, [dismissed]);
   const [falling, setFalling] = useState(false);
   useEffect(() => {
     if (!falling) return;
     const timer = window.setTimeout(() => setFalling(false), 5200);
     return () => window.clearTimeout(timer);
   }, [falling]);
-  if (!active) return null;
   if (dismissed) return falling ? <SnowShower glyphs={["🌮", "❄️", "🎄"]} /> : null;
   const spanish = language === "es";
-  const eve = isLocalDate(christmasEve);
   return (
     <dialog ref={dialog} className="christmas-popup" aria-labelledby="christmas-title"
       aria-describedby="christmas-message" onClose={() => { if (!dialog.current || dialog.current.open) return; setDismissed(true); setFalling(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }}
@@ -691,9 +720,10 @@ function ChristmasPopup({ language, active }: { language: Language; active: bool
 
 // The floating top nav covers dishes while browsing the menu on a phone, so tuck it
 // away while the visitor scrolls down and bring it back as soon as they scroll up.
-function useHideOnScrollDown(threshold = 10) {
+function useHideOnScrollDown(mobile: boolean, threshold = 10) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
+    if (!mobile) return;
     let lastY = window.scrollY;
     let frame = 0;
     const update = () => {
@@ -713,50 +743,88 @@ function useHideOnScrollDown(threshold = 10) {
       window.removeEventListener("scroll", onScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [threshold]);
-  return hidden;
+  }, [mobile, threshold]);
+  return mobile && hidden;
+}
+
+const mobileScreen = window.matchMedia("(max-width: 720px)");
+
+function TopNav({ language, mobile, text, onToggle }: {
+  language: Language;
+  mobile: boolean;
+  text: { specials: string; menu: string; meats: string; visit: string; languageLabel: string };
+  onToggle: () => void;
+}) {
+  const navHidden = useHideOnScrollDown(mobile);
+  return (
+    <nav className={navHidden ? "top-nav is-hidden" : "top-nav"} aria-label={language === "en" ? "Primary navigation" : "Navegación principal"}>
+      <a className="brand-link" href="#top" aria-label={language === "en" ? "Taqueria California home" : "Inicio de Taqueria California"}>
+        <img src="/media/logo-header-96.webp" width="40" height="40" alt="" />
+      </a>
+      <div className="nav-links">
+        {!mobile && specialItems.length > 0 && <a href="#specials">{text.specials}</a>}
+        <a href="#menu">{text.menu}</a>
+        {!mobile && <a href="#meats">{text.meats}</a>}
+        <a href="#visit">{text.visit}</a>
+      </div>
+      <button
+        className="language-toggle"
+        type="button"
+        aria-label={text.languageLabel}
+        onClick={onToggle}
+      >
+        {language === "en" ? "ES" : "EN"}
+      </button>
+    </nav>
+  );
 }
 
 export function TaqueriaSite() {
   const [language, setLanguage] = useState<Language>("en");
-  const navHidden = useHideOnScrollDown();
+  const [mobile, setMobile] = useState(mobileScreen.matches);
   const [openCategories, setOpenCategories] = useState<Record<MenuCategory, boolean>>({
     single: true,
     combos: true,
     sides: true,
   });
-  const [openStatus, setOpenStatus] = useState(getOpenStatus);
-  const thanksgivingToday = isLocalDate(thanksgivingDate);
-  const lateFriday = isLocalDate("2026-11-27");
-  const christmasSeason = isLocalDateBetween(christmasFrom, christmasTo);
-  const christmasEveToday = isLocalDate(christmasEve);
-  const christmasDayToday = isLocalDate(christmasDay);
-  const christmasUpcoming = christmasSeason && localDateString() <= christmasDay;
+  const [{ today, openStatus }, setHours] = useState(getStoreHours);
+  const thanksgivingToday = today === thanksgivingDate;
+  const lateFriday = today === "2026-11-27";
+  const christmasSeason = today >= christmasFrom && today <= christmasTo;
+  const christmasEveToday = today === christmasEve;
+  const christmasDayToday = today === christmasDay;
+  const christmasUpcoming = christmasSeason && today <= christmasDay;
   const christmasGreeting = !christmasUpcoming
     ? { en: "Happy Holidays!", es: "\u00a1Felices Fiestas!" }
     : christmasEveToday
       ? { en: "Christmas Eve", es: "Nochebuena" }
       : { en: "Merry Christmas!", es: "\u00a1Feliz Navidad!" };
-  // Non-breaking spaces keep each time range on one line when the banner wraps.
-  const christmasNotice = christmasDayToday
-    ? { en: "Closed today \u2014 back tomorrow at 10:30\u00a0AM.", es: "Cerrado hoy \u2014 volvemos ma\u00f1ana a las 10:30\u00a0AM." }
-    : christmasEveToday
-      ? { en: "Today: 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Closed tomorrow for Christmas.", es: "Hoy: 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Cerrado ma\u00f1ana por Navidad." }
-      : !christmasUpcoming
-        ? { en: "Back to regular hours \u2014 see below.", es: "Volvemos al horario normal \u2014 ver abajo." }
-        : { en: "Christmas Eve 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Closed Christmas Day.", es: "Nochebuena 10:30\u00a0AM\u00a0\u2013\u2060\u00a05:00\u00a0PM\u00a0\u00b7 Cerrado el d\u00eda de Navidad." };
-  const popularItems = useMemo(
-    () => ["11", "13", "16"].map((id) => menuItems.find((item) => item.id === id)!),
-    [],
-  );
+  const christmasNotice = christmasUpcoming
+    ? { en: "Dec 24 · 10:30 AM – 5 PM / Dec 25 · Closed", es: "24 dic · 10:30 AM – 5 PM / 25 dic · Cerrado" }
+    : { en: "Back to regular hours", es: "Volvemos al horario normal" };
 
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setOpenStatus(getOpenStatus()), 60_000);
-    return () => window.clearInterval(timer);
+    const resize = () => setMobile(mobileScreen.matches);
+    mobileScreen.addEventListener("change", resize);
+    return () => mobileScreen.removeEventListener("change", resize);
+  }, []);
+
+  useEffect(() => {
+    function refreshHours() {
+      if (document.hidden) return;
+      const next = getStoreHours();
+      setHours((current) => current.today === next.today && current.openStatus.en === next.openStatus.en ? current : next);
+    }
+    const timer = window.setInterval(refreshHours, 60_000);
+    document.addEventListener("visibilitychange", refreshHours);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshHours);
+    };
   }, []);
 
   const text = {
@@ -765,19 +833,14 @@ export function TaqueriaSite() {
       meats: "Meats",
       visit: "Visit",
       specials: "Specials",
-      specialsKicker: "Limited time",
       specialBadge: "Special",
-      eyebrow: "Tulsa food truck · Pickup only",
-      headline: "Taqueria California",
       subhead: "Fresh Mexican food made daily in Tulsa, Oklahoma.",
       call: "Call to Order",
       directions: "Get Directions",
       viewMenu: "View Menu",
       popular: "Popular Picks",
-      menuIntro: "Browse the menu below. Tap a dish for details. Call ahead for pickup.",
       seeMore: "See more",
       showLess: "Show less",
-      meatsIntro: "Choose your favorite protein for tacos, burritos, tortas, quesadillas, plates, and more.",
       location: "Location",
       hours: "Hours",
       pickup: "Pickup only",
@@ -789,26 +852,21 @@ export function TaqueriaSite() {
       sunday: "Sunday",
       closedLabel: "Closed",
       viewGoogle: "View on Google",
-      languageLabel: "Cambiar a Español",
+      languageLabel: "ES · Cambiar a Español",
     },
     es: {
       menu: "Menú",
       meats: "Carnes",
       visit: "Visítanos",
       specials: "Especiales",
-      specialsKicker: "Por tiempo limitado",
       specialBadge: "Especial",
-      eyebrow: "Food truck en Tulsa · Solo para recoger",
-      headline: "Taqueria California",
       subhead: "Comida mexicana fresca, preparada todos los días en Tulsa, Oklahoma.",
       call: "Llama para Ordenar",
       directions: "Cómo Llegar",
       viewMenu: "Ver Menú",
       popular: "Los Favoritos",
-      menuIntro: "Explora el menú. Toca un platillo para ver los detalles. Llama para recoger tu pedido.",
       seeMore: "Ver más",
       showLess: "Ver menos",
-      meatsIntro: "Elige tu carne favorita para tacos, burritos, tortas, quesadillas, platos y más.",
       location: "Ubicación",
       hours: "Horario",
       pickup: "Solo para recoger",
@@ -820,55 +878,41 @@ export function TaqueriaSite() {
       sunday: "Domingo",
       closedLabel: "Cerrado",
       viewGoogle: "Ver en Google",
-      languageLabel: "Switch to English",
+      languageLabel: "EN · Switch to English",
     },
   }[language];
 
   return (
     <div id="top" className={`site-shell${thanksgivingToday ? " harvest" : ""}${christmasSeason && !thanksgivingToday ? " merry" : ""}`}>
       <a className="skip-link" href="#main-content">{language === "en" ? "Skip to content" : "Saltar al contenido"}</a>
-      <nav className={navHidden ? "top-nav is-hidden" : "top-nav"} aria-label={language === "en" ? "Primary navigation" : "Navegación principal"}>
-        <a className="brand-link" href="#top" aria-label="Taqueria California home">
-          <img src="/media/logo-header-256.png" width="40" height="40" alt="" />
-        </a>
-        <div className="nav-links">
-          {specialItems.length > 0 && <a href="#specials">{text.specials}</a>}
-          <a href="#menu">{text.menu}</a>
-          <a href="#meats">{text.meats}</a>
-          <a href="#visit">{text.visit}</a>
-        </div>
-        <button
-          className="language-toggle"
-          type="button"
-          aria-label={text.languageLabel}
-          onClick={() => setLanguage((current) => (current === "en" ? "es" : "en"))}
-        >
-          {language === "en" ? "ES" : "EN"}
-        </button>
-      </nav>
-
+      <TopNav language={language} mobile={mobile} text={text} onToggle={() => setLanguage(language === "en" ? "es" : "en")} />
 
       <ThanksgivingPopup language={language} active={thanksgivingToday} />
       {thanksgivingToday && <aside className="thanksgiving-banner" aria-label={language === "en" ? "Thanksgiving hours" : "Horario de Acción de Gracias"}>
         <span aria-hidden="true">🍁</span>
         <span><strong>{language === "en" ? "Happy Thanksgiving!" : "¡Feliz Día de Acción de Gracias!"}</strong> {language === "en" ? "Today's hours" : "Horario de hoy"}: 10:30 AM – 5:00 PM</span>
       </aside>}
-      <ChristmasPopup language={language} active={christmasEveToday || christmasDayToday} />
+      {(christmasEveToday || christmasDayToday) && <ChristmasPopup key={today} language={language} eve={christmasEveToday} />}
       <SnowOnLoad active={christmasSeason && !christmasEveToday && !christmasDayToday} />
-      {christmasSeason && <aside className="christmas-banner" aria-label={language === "en" ? "Christmas hours" : "Horario de Navidad"}>
-        <span className="christmas-banner-icon" aria-hidden="true">🎄</span>
-        <p><strong>{christmasGreeting[language]}</strong> <span>{christmasNotice[language]}</span></p>
-        <span className="christmas-banner-icon" aria-hidden="true">🎄</span>
-      </aside>}
       <main id="main-content">
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <p className="eyebrow">{text.eyebrow}</p>
-            <h1 id="hero-title">{text.headline}</h1>
-            <p className="hero-subhead">{text.subhead}</p>
+            {christmasSeason && (
+              <p className="holiday-greeting">
+                <span aria-hidden="true">✦</span>{christmasGreeting[language]}<span aria-hidden="true">✦</span>
+              </p>
+            )}
+            <h1 id="hero-title">Taqueria <em>California</em></h1>
+            {!mobile && <p className="hero-subhead">{text.subhead}</p>}
             <p className={`open-status ${openStatus.isOpen ? "open" : "closed"}`} aria-live="polite">
-              {openStatus[language]}
+              {openStatus.short?.[language] ?? openStatus[language]}
             </p>
+            <p className="pickup">11 N Lewis Ave, Tulsa · {text.pickup}</p>
+            {christmasSeason && (
+              <aside className="christmas-banner" aria-label={language === "en" ? "Christmas hours" : "Horario de Navidad"}>
+                {christmasNotice[language]}
+              </aside>
+            )}
             <div className="hero-actions">
               <a className="button primary" href={phoneHref} onClick={() => trackConversion("call_click", { location: "hero" })}>
                 {text.call}
@@ -881,28 +925,54 @@ export function TaqueriaSite() {
               </a>
             </div>
           </div>
-          <div className="hero-image-wrap">
-            <ResponsiveImage image="truck" alt="Taqueria California food truck in Tulsa" className="hero-image" sizes="(max-width: 980px) 92vw, 540px" priority />
-          </div>
+          {!mobile && <div className="hero-image-wrap">
+            {christmasSeason && <span className="holiday-ornament" aria-hidden="true">✳</span>}
+            <ResponsiveImage image="truck" alt={language === "en" ? "Taqueria California food truck in Tulsa" : "Food truck de Taqueria California en Tulsa"} className="hero-image" sizes="min(40vw, 480px)" priority />
+            {christmasSeason && <div className="postcard-caption"><span>Tulsa, Oklahoma</span><small>11 N Lewis Ave</small></div>}
+          </div>}
         </section>
 
         {specialItems.length > 0 && (
-          <section className="dark-section specials-section" id="specials" aria-labelledby="specials-title">
-            <div className="section-heading">
-              <p className="section-kicker">{text.specialsKicker}</p>
-              <h2 id="specials-title">{text.specials}</h2>
-            </div>
+          <section className="specials-section" id="specials" aria-label={text.specials}>
             <ul className="specials-list">
               {specialItems.map((item) => (
                 <li className="special-card" key={item.id}>
-                  <div className="special-image-wrap">
-                    <span className="popular-badge">{text.specialBadge}</span>
-                    <ResponsiveImage image={item.image} alt={item.name[language]} className="special-image" sizes="(max-width: 720px) 120px, 260px" />
-                  </div>
+                  {item.poster ? (
+                    <div className="special-feature">
+                      <div className="special-plate">
+                        <img
+                          className="special-poster"
+                          alt=""
+                          width="1000"
+                          height="900"
+                          loading={mobile ? "eager" : "lazy"}
+                          fetchPriority={mobile ? "high" : "auto"}
+                          sizes="(max-width: 720px) min(100vw - 32px, 480px), 380px"
+                          srcSet={item.poster.srcSet}
+                          src={item.poster.src}
+                        />
+                        <span className="special-badge">{text.specialBadge}</span>
+                      </div>
+                      <h2>{item.name[language]}</h2>
+                      <dl className="special-portions">
+                        {item.poster.portions.map(({ label, price }) => (
+                          <div key={label.en}>
+                            <dt>{label[language]}</dt>
+                            <dd>{price}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  ) : (
+                    <div className="special-image-wrap">
+                      <span className="popular-badge">{text.specialBadge}</span>
+                      <ResponsiveImage image={item.image} alt={item.name[language]} className="special-image" sizes="(max-width: 720px) 120px, 260px" />
+                    </div>
+                  )}
                   <div className="special-body">
-                    <h3>{item.name[language]}</h3>
-                    <p>{item.description[language]}</p>
-                    <p className="special-price"><Price item={item} language={language} /></p>
+                    {!item.poster && <h3>{item.name[language]}</h3>}
+                    <p>{(item.poster?.description ?? item.description)[language]}</p>
+                    {!item.poster && <p className="special-price"><Price item={item} language={language} /></p>}
                   </div>
                 </li>
               ))}
@@ -923,38 +993,40 @@ export function TaqueriaSite() {
 
         <section className="dark-section menu-section" id="menu" aria-labelledby="menu-title">
           <div className="section-heading">
-            <p className="section-kicker">{language === "en" ? "Fresh every day" : "Fresco todos los días"}</p>
             <h2 id="menu-title">{text.menu}</h2>
-            <p>{text.menuIntro}</p>
           </div>
 
           <nav className="menu-shortcuts" aria-label={language === "en" ? "Menu categories" : "Categorías del menú"}>
             {(Object.keys(categoryLabels) as MenuCategory[]).map((category) => (
               <a key={category} href={`#category-${category}`} onClick={() => setOpenCategories((current) => ({ ...current, [category]: true }))}>
-                {categoryLabels[category][language]}
+                {shortcutLabels[category][language]}
               </a>
             ))}
-            <a href="#drinks">{language === "en" ? "Drinks & Aguas Frescas" : "Bebidas y Aguas Frescas"}</a>
+            <a href="#drinks">{language === "en" ? "Drinks" : "Bebidas"}</a>
           </nav>
 
-          <h3 className="popular-heading">{text.popular}</h3>
-          <div className="popular-grid">
-            {popularItems.map((item) => (
-              <article className="popular-card" key={item.id}>
-                <div className="popular-image-wrap">
-                  <span className="popular-badge">#{item.id} {language === "en" ? "Popular" : "Favorito"}</span>
-                  <ResponsiveImage image={item.image} alt={item.name[language]} className="popular-image" sizes="(max-width: 800px) 88vw, 30vw" />
-                </div>
-                <div className="popular-body">
-                  <div className="popular-title-row">
-                    <h4>{item.name[language]}</h4>
-                    <strong><Price item={item} language={language} /></strong>
-                  </div>
-                  <p>{item.description[language]}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          {!mobile && (
+            <>
+              <h3 className="popular-heading">{text.popular}</h3>
+              <div className="popular-grid">
+                {popularItems.map((item) => (
+                  <article className="popular-card" key={item.id}>
+                    <div className="popular-image-wrap">
+                      <span className="popular-badge">#{item.id} {language === "en" ? "Popular" : "Favorito"}</span>
+                      <ResponsiveImage image={item.image} alt={item.name[language]} className="popular-image" sizes="auto, (max-width: 1200px) 28vw, 345px" />
+                    </div>
+                    <div className="popular-body">
+                      <div className="popular-title-row">
+                        <h4>{item.name[language]}</h4>
+                        <strong><Price item={item} language={language} /></strong>
+                      </div>
+                      <p>{item.description[language]}</p>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </>
+          )}
 
           <div className="menu-categories">
             {(Object.keys(categoryLabels) as MenuCategory[]).map((category) => {
@@ -996,7 +1068,6 @@ export function TaqueriaSite() {
 
           <section className="drinks-block" id="drinks" aria-labelledby="drinks-title">
             <div className="section-heading">
-              <p className="section-kicker">{language === "en" ? "Pair it with your meal" : "Acompaña tu comida"}</p>
               <h3 id="drinks-title">{language === "en" ? "Drinks & Aguas Frescas" : "Bebidas y Aguas Frescas"}</h3>
             </div>
             <div className="drinks-grid">
@@ -1040,7 +1111,7 @@ export function TaqueriaSite() {
               <table>
                 <tbody>
                   <tr><th scope="row">{text.monday}</th><td>10:30 AM – 10:00 PM</td></tr>
-                  <tr><th scope="row">{text.tuesday}</th><td>{new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()) === "10/20/2026" ? "10:30 AM – 10:00 PM" : text.closedLabel}</td></tr>
+                  <tr><th scope="row">{text.tuesday}</th><td>{today === "2026-10-20" ? "10:30 AM – 10:00 PM" : text.closedLabel}</td></tr>
                   {thanksgivingToday ? <>
                     <tr><th scope="row">{language === "en" ? "Wednesday" : "Miércoles"}</th><td>10:30 AM – 10:00 PM</td></tr>
                     <tr className="thanksgiving-hours-row"><th scope="row">{language === "en" ? "Thanksgiving (today)" : "Acción de Gracias (hoy)"}</th><td>10:30 AM – 5:00 PM</td></tr>
@@ -1071,13 +1142,13 @@ export function TaqueriaSite() {
       </main>
 
       <footer>
-        <img src="/media/logo-128.png" width="44" height="44" alt="" />
+        <img src="/media/logo-96.webp" loading="lazy" width="44" height="44" alt="" />
         <p>© {new Date().getFullYear()} Taqueria California LLC · Tulsa, OK</p>
         <a href={supportEmailHref} onClick={() => trackConversion("email_click", { location: "footer" })}>{supportEmail}</a>
       </footer>
 
       <div className="mobile-actions" aria-label={language === "en" ? "Quick actions" : "Acciones rápidas"}>
-        <a href={phoneHref} onClick={() => trackConversion("call_click", { location: "mobile_bar" })}>{language === "en" ? "Call" : "Llamar"}</a>
+        <a href={phoneHref} onClick={() => trackConversion("call_click", { location: "mobile_bar" })}>{language === "en" ? "Call to order" : "Llamar para pedir"}</a>
         <a href="#menu" onClick={() => trackConversion("menu_click", { location: "mobile_bar" })}>{text.menu}</a>
         <a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" onClick={() => trackConversion("directions_click", { location: "mobile_bar" })}>{language === "en" ? "Directions" : "Cómo llegar"}</a>
       </div>
