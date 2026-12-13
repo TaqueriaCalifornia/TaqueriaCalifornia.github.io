@@ -23,7 +23,14 @@ const googleMapsUrl =
 
 const imageDimensions = {
   truck: { width: 1200, height: 800, smallWidth: 640 },
-  "pollo-asado": { width: 675, height: 1200, smallWidth: 360 },
+  // Reuses the specials plate files rather than a second copy of the photo.
+  "pollo-asado": {
+    width: 1000,
+    height: 900,
+    smallWidth: 360,
+    src: "/media/pollo-asado-special.webp",
+    srcSet: "/media/pollo-asado-special-360.webp 360w, /media/pollo-asado-special-640.webp 640w, /media/pollo-asado-special-800.webp 800w, /media/pollo-asado-special.webp 1000w",
+  },
   quesabirria: { width: 1200, height: 900, smallWidth: 640 },
   ceviche: { width: 900, height: 1200, smallWidth: 480 },
   "taco-plate": { width: 1200, height: 866, smallWidth: 640 },
@@ -522,8 +529,29 @@ function ResponsiveImage({
   thumbnail?: boolean;
 }) {
   const [fallback, setFallback] = useState(false);
+  const spec = imageDimensions[image];
+  const { width, height } = spec;
+  // Pollo Asado points at the specials WebP set. Other dishes keep the jpg/avif names.
+  if ("src" in spec) {
+    return (
+      <picture>
+        <img
+          className={className}
+          width={width}
+          height={height}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          sizes={sizes}
+          srcSet={spec.srcSet}
+          src={spec.src}
+        />
+      </picture>
+    );
+  }
   // The original 640 and 1200 files are named for the longest edge.
-  const { width, height, smallWidth } = imageDimensions[image];
+  const { smallWidth } = spec;
   const base = `/media/${image}`;
   const originals = (extension: string) =>
     `${base}-640.${extension} ${smallWidth}w, ${base}-1200.${extension} ${width}w`;
