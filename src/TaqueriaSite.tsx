@@ -191,7 +191,7 @@ const menuItems: MenuItem[] = [
     id: "15",
     category: "single",
     name: { en: "3 Hotdogs", es: "3 Hotdogs" },
-    price: "$7.99",
+    price: "$8.99",
     image: "hotdogs",
     description: { en: "Three hotdogs served as a single plate.", es: "Tres hotdogs servidos como plato individual." },
     ingredients: ["3 Hotdogs"],
