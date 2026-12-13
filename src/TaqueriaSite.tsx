@@ -23,13 +23,13 @@ const googleMapsUrl =
 
 const imageDimensions = {
   truck: { width: 1200, height: 800, smallWidth: 640 },
-  // Reuses the specials plate files rather than a second copy of the photo.
+  // Food-only crop of the specials graphic, without the price badges or title.
   "pollo-asado": {
-    width: 1000,
-    height: 900,
+    width: 707,
+    height: 536,
     smallWidth: 360,
-    src: "/media/pollo-asado-special.webp",
-    srcSet: "/media/pollo-asado-special-360.webp 360w, /media/pollo-asado-special-640.webp 640w, /media/pollo-asado-special-800.webp 800w, /media/pollo-asado-special.webp 1000w",
+    src: "/media/pollo-asado-plate.webp",
+    srcSet: "/media/pollo-asado-plate-360.webp 360w, /media/pollo-asado-plate.webp 707w",
   },
   quesabirria: { width: 1200, height: 900, smallWidth: 640 },
   ceviche: { width: 900, height: 1200, smallWidth: 480 },
