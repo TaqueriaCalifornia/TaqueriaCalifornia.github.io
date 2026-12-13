@@ -23,7 +23,14 @@ const googleMapsUrl =
 
 const imageDimensions = {
   truck: { width: 1200, height: 800, smallWidth: 640 },
-  "pollo-asado": { width: 675, height: 1200, smallWidth: 360 },
+  // Food-only crop of the specials graphic, without the price badges or title.
+  "pollo-asado": {
+    width: 707,
+    height: 536,
+    smallWidth: 360,
+    src: "/media/pollo-asado-plate.webp",
+    srcSet: "/media/pollo-asado-plate-360.webp 360w, /media/pollo-asado-plate.webp 707w",
+  },
   quesabirria: { width: 1200, height: 900, smallWidth: 640 },
   ceviche: { width: 900, height: 1200, smallWidth: 480 },
   "taco-plate": { width: 1200, height: 866, smallWidth: 640 },
@@ -522,8 +529,29 @@ function ResponsiveImage({
   thumbnail?: boolean;
 }) {
   const [fallback, setFallback] = useState(false);
+  const spec = imageDimensions[image];
+  const { width, height } = spec;
+  // Pollo Asado points at the specials WebP set. Other dishes keep the jpg/avif names.
+  if ("src" in spec) {
+    return (
+      <picture>
+        <img
+          className={className}
+          width={width}
+          height={height}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          sizes={sizes}
+          srcSet={spec.srcSet}
+          src={spec.src}
+        />
+      </picture>
+    );
+  }
   // The original 640 and 1200 files are named for the longest edge.
-  const { width, height, smallWidth } = imageDimensions[image];
+  const { smallWidth } = spec;
   const base = `/media/${image}`;
   const originals = (extension: string) =>
     `${base}-640.${extension} ${smallWidth}w, ${base}-1200.${extension} ${width}w`;
