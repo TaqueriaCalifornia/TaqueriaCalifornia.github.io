@@ -21,6 +21,9 @@ test("build contains the interactive site and optimized media", async () => {
   assert.match(script, /Taqueria California/);
   assert.match(script, /Fresh Mexican food made daily/);
   assert.match(script, /taqueriacaliforniatulsa@gmail\.com/);
+  assert.match(script, /https:\/\/www\.instagram\.com\/taqueriacaliforniatulsa\//);
+  assert.match(script, /https:\/\/www\.facebook\.com\/profile\.php\?id=61597266737828/);
+  assert.match(script, /noopener noreferrer/);
   assert.match(script, /mobile-actions/);
 
   await Promise.all([

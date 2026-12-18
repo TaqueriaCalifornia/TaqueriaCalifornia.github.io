@@ -18,6 +18,8 @@ const phoneHref = "tel:9188730623";
 const phoneDisplay = "918-873-0623";
 const supportEmail = "taqueriacaliforniatulsa@gmail.com";
 const supportEmailHref = `mailto:${supportEmail}`;
+const instagramUrl = "https://www.instagram.com/taqueriacaliforniatulsa/";
+const facebookUrl = "https://www.facebook.com/profile.php?id=61597266737828";
 const googleMapsUrl =
   "https://www.google.com/maps/place/Taqueria+California/@36.1612821,-95.968302,15z/data=!3m1!4b1!4m6!3m5!1s0x87b6edd81b4b27a5:0x9f60e79051aabf41!8m2!3d36.1612825!4d-95.9580237!16s%2Fg%2F11mvwkzcx1";
 
@@ -856,6 +858,65 @@ function TopNav({ language, mobile, text, onToggle }: {
   );
 }
 
+function InstagramIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="currentColor" d="M14.5 8.8h2.3V6h-2.3C12.1 6 10.4 7.7 10.4 10.1v1.7H8v2.8h2.4V21h3.1v-6.4h2.2l.4-2.8h-2.6v-1.4c0-.5.3-.6.6-.6z" />
+    </svg>
+  );
+}
+
+function SocialLinks({ language, location, className }: { language: Language; location: string; className: string }) {
+  const spanish = language === "es";
+  const links = [
+    {
+      network: "instagram",
+      href: instagramUrl,
+      label: "Instagram",
+      name: spanish
+        ? "Taqueria California en Instagram (se abre en una pestaña nueva)"
+        : "Taqueria California on Instagram (opens in a new tab)",
+      icon: <InstagramIcon />,
+    },
+    {
+      network: "facebook",
+      href: facebookUrl,
+      label: "Facebook",
+      name: spanish
+        ? "Taqueria California en Facebook (se abre en una pestaña nueva)"
+        : "Taqueria California on Facebook (opens in a new tab)",
+      icon: <FacebookIcon />,
+    },
+  ];
+  return (
+    <nav className={className} aria-label={spanish ? "Redes sociales" : "Social media"}>
+      {links.map((link) => (
+        <a
+          key={link.network}
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={link.name}
+          onClick={() => trackConversion("social_click", { network: link.network, location })}
+        >
+          {link.icon}
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export function TaqueriaSite() {
   const [language, setLanguage] = useState<Language>("en");
   const [mobile, setMobile] = useState(mobileScreen.matches);
@@ -929,6 +990,7 @@ export function TaqueriaSite() {
       sunday: "Sunday",
       closedLabel: "Closed",
       viewGoogle: "View on Google",
+      follow: "Follow",
       languageLabel: "ES · Cambiar a Español",
     },
     es: {
@@ -955,6 +1017,7 @@ export function TaqueriaSite() {
       sunday: "Domingo",
       closedLabel: "Cerrado",
       viewGoogle: "Ver en Google",
+      follow: "Síguenos",
       languageLabel: "EN · Switch to English",
     },
   }[language];
@@ -1215,6 +1278,10 @@ export function TaqueriaSite() {
               <p className="payment-notice">{language === "en" ? "Now taking card payments with a 3.5% fee + tax." : "Ahora aceptamos pagos con tarjeta con un cargo del 3.5% + impuestos."}</p>
               <a href={phoneHref} onClick={() => trackConversion("call_click", { location: "visit" })}>{phoneDisplay}</a>
             </div>
+            <div className="visit-card">
+              <h3>{text.follow}</h3>
+              <SocialLinks language={language} location="visit" className="social-links" />
+            </div>
           </div>
           <div className="map-wrap">
             <iframe title="Map to Taqueria California in Tulsa, Oklahoma" src="https://www.google.com/maps?q=11+N+Lewis+Ave,+Tulsa,+OK+74110&output=embed" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
@@ -1226,6 +1293,7 @@ export function TaqueriaSite() {
         <img src="/media/logo-96.webp" loading="lazy" width="44" height="44" alt="" />
         <p>© {new Date().getFullYear()} Taqueria California LLC · Tulsa, OK</p>
         <a href={supportEmailHref} onClick={() => trackConversion("email_click", { location: "footer" })}>{supportEmail}</a>
+        <SocialLinks language={language} location="footer" className="footer-social" />
       </footer>
 
       <div className="mobile-actions" aria-label={language === "en" ? "Quick actions" : "Acciones rápidas"}>
