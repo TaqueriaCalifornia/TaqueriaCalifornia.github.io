@@ -18,6 +18,9 @@
 
   & .visit-section { border-top: 6px solid transparent; border-image: var(--airmail) 6 0 0; }
   & .visit-section .section-kicker { color: #a8192a; }
+  & .visit-card .social-links a { color: #a8192a; border-color: #a8192a; }
+  & .visit-card .social-links a:hover { background: #a8192a; color: var(--paper); }
+  & .footer-social { border-top-color: #e9c68155; }
 
   & .holiday-ornament {
     position: absolute;
